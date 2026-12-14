@@ -145,54 +145,21 @@
   });
 })();
 
-// Malla sutil sobre toda la escena: un tejido que se curva hacia el mouse.
-// En prueba: solo se activa abriendo el archivo local o agregando ?lente a la dirección.
+// Aura: resplandor tenue que acompaña al mouse con retraso (solo con puntero).
 (function () {
-  var lienzo = document.querySelector("canvas.malla"), escena = document.querySelector(".escena");
-  if (!lienzo || !escena || !lienzo.getContext) return;
-  if (location.protocol !== "file:" && location.search.indexOf("lente") < 0) return;
-  if (!matchMedia("(hover: hover)").matches) return;
-  var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var ctx = lienzo.getContext("2d"), w = 0, h = 0;
-  var x = 0, y = 0, tx = 0, ty = 0, dentro = false, andando = false, fuerza = 0;
-  var PASO = 46, TRAMO = 23, RADIO = 240;
-  function medir() {
-    var r = lienzo.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-    w = r.width; h = r.height;
-    lienzo.width = w * d; lienzo.height = h * d;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-  }
-  // Cada punto se corre hacia el mouse (pozo) y ondula apenas con el tiempo.
-  function punto(px, py, t) {
-    var dx = px - x, dy = py - y, c = Math.exp(-(dx * dx + dy * dy) / (RADIO * RADIO));
-    var k = 0.42 * c * fuerza;
-    return [px - dx * k + Math.sin(py * 0.012 + t) * 2.2, py - dy * k + Math.cos(px * 0.011 + t * 0.8) * 2.2, c * fuerza];
-  }
-  function linea(x0, y0, x1, y1, t) {
-    var n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / TRAMO), a = punto(x0, y0, t), b, i;
-    for (i = 1; i <= n; i++) {
-      b = punto(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, t);
-      ctx.strokeStyle = "rgba(175,228,255," + (0.05 + 0.3 * (a[2] + b[2]) / 2).toFixed(3) + ")";
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      a = b;
-    }
-  }
-  function cuadro(ms) {
-    var t = quieto ? 0 : ms / 1400, i;
-    x += (tx - x) * 0.12; y += (ty - y) * 0.12;
-    fuerza += ((dentro ? 1 : 0) - fuerza) * 0.06;
-    ctx.clearRect(0, 0, w, h);
-    ctx.lineWidth = 1;
-    for (i = -PASO; i <= w + PASO; i += PASO) linea(i, -PASO, i, h + PASO, t);
-    for (i = -PASO; i <= h + PASO; i += PASO) linea(-PASO, i, w + PASO, i, t);
-    if (dentro || fuerza > 0.01) requestAnimationFrame(cuadro); else andando = false;
+  var aura = document.querySelector(".aura"), escena = document.querySelector(".escena");
+  if (!aura || !escena || !matchMedia("(hover: hover)").matches) return;
+  var x = 0, y = 0, tx = 0, ty = 0, andando = false;
+  function paso() {
+    x += (tx - x) * 0.07; y += (ty - y) * 0.07;
+    aura.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+    if (Math.abs(tx - x) + Math.abs(ty - y) > 0.3) requestAnimationFrame(paso); else andando = false;
   }
   escena.addEventListener("pointermove", function (e) {
-    var r = lienzo.getBoundingClientRect();
+    var r = aura.parentNode.getBoundingClientRect();
     tx = e.clientX - r.left; ty = e.clientY - r.top;
-    if (!dentro) { dentro = true; if (!w) medir(); if (fuerza < 0.01) { x = tx; y = ty; } lienzo.classList.add("activa"); }
-    if (!andando) { andando = true; requestAnimationFrame(cuadro); }
+    if (!aura.classList.contains("activa")) { x = tx; y = ty; aura.classList.add("activa"); }
+    if (!andando) { andando = true; requestAnimationFrame(paso); }
   });
-  escena.addEventListener("pointerleave", function () { dentro = false; lienzo.classList.remove("activa"); });
-  addEventListener("resize", medir);
+  escena.addEventListener("pointerleave", function () { aura.classList.remove("activa"); });
 })();
