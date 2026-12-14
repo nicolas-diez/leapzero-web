@@ -56,17 +56,17 @@
   <form method="dialog" class="contacto-cerrar"><button aria-label="Fechar">×</button></form>
   <h2 id="contacto-titulo">Vamos conversar</h2>
   <p class="contacto-intro">Conte um pouco sobre você e entraremos em contato em breve.</p>
-  <form class="contacto-form" data-endpoint="" data-email="pendiente@example.com" data-asunto="Leap Zero · Vamos conversar" data-gracias="Obrigado. Entraremos em contato em breve." data-correo="Seu aplicativo de e-mail abriu com a mensagem pronta. Só falta enviar." data-error="Não foi possível enviar. Tente novamente ou escreva para nós por e-mail.">
+  <form class="contacto-form" novalidate data-endpoint="" data-email="pendiente@example.com" data-asunto="Leap Zero · Vamos conversar" data-gracias="Obrigado. Entraremos em contato em breve." data-correo="Seu aplicativo de e-mail abriu com a mensagem pronta. Só falta enviar." data-error="Não foi possível enviar. Tente novamente ou escreva para nós por e-mail." data-requerido="Este campo é obrigatório." data-mal-correo="Digite um e-mail válido.">
     <div class="contacto-par">
-      <label>Nome<input name="first_name" autocomplete="given-name" required></label>
-      <label>Sobrenome<input name="last_name" autocomplete="family-name" required></label>
+      <label>Nome<input name="first_name" autocomplete="given-name" placeholder="Nome" required></label>
+      <label>Sobrenome<input name="last_name" autocomplete="family-name" placeholder="Sobrenome" required></label>
     </div>
-    <label>Cargo<input name="job_title" autocomplete="organization-title"></label>
-    <label>E-mail corporativo<input name="email" type="email" autocomplete="email" required></label>
-    <label>Empresa<input name="company" autocomplete="organization" required></label>
+    <label>Cargo<input name="job_title" autocomplete="organization-title" placeholder="Ex.: Diretora de Operações" required></label>
+    <label>E-mail corporativo<input name="email" type="email" autocomplete="email" placeholder="nome@empresa.com" required></label>
+    <label>Empresa<input name="company" autocomplete="organization" placeholder="Empresa" required></label>
     <label>Setor<select name="industry" required><option value="" disabled selected>Selecione seu setor</option><option>Agronegócio</option><option>Construção e imóveis</option><option>Educação</option><option>Energia e serviços públicos</option><option>Serviços financeiros</option><option>Saúde</option><option>Logística e transporte</option><option>Indústria</option><option>Mídia e entretenimento</option><option>Serviços profissionais</option><option>Setor público</option><option>Varejo e bens de consumo</option><option>Telecomunicações</option><option>Turismo e hotelaria</option><option>Outro</option></select></label>
     <input class="contacto-trampa" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="boton" type="submit">Enviar</button>
+    <button class="contacto-enviar" type="submit">Enviar</button>
     <p class="contacto-estado" role="status"></p>
   </form>
 </dialog>

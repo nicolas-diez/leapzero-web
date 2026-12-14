@@ -56,17 +56,17 @@
   <form method="dialog" class="contacto-cerrar"><button aria-label="{{F_CERRAR}}">×</button></form>
   <h2 id="contacto-titulo">{{F_TITULO}}</h2>
   <p class="contacto-intro">{{F_INTRO}}</p>
-  <form class="contacto-form" data-endpoint="{{FORM_ENDPOINT}}" data-email="{{EMAIL}}" data-asunto="{{NOMBRE}} · {{F_TITULO}}" data-gracias="{{F_GRACIAS}}" data-correo="{{F_CORREO}}" data-error="{{F_ERROR}}">
+  <form class="contacto-form" novalidate data-endpoint="{{FORM_ENDPOINT}}" data-email="{{EMAIL}}" data-asunto="{{NOMBRE}} · {{F_TITULO}}" data-gracias="{{F_GRACIAS}}" data-correo="{{F_CORREO}}" data-error="{{F_ERROR}}" data-requerido="{{F_REQUERIDO}}" data-mal-correo="{{F_MAL_CORREO}}">
     <div class="contacto-par">
-      <label>{{F_NOMBRE}}<input name="first_name" autocomplete="given-name" required></label>
-      <label>{{F_APELLIDO}}<input name="last_name" autocomplete="family-name" required></label>
+      <label>{{F_NOMBRE}}<input name="first_name" autocomplete="given-name" placeholder="{{F_NOMBRE}}" required></label>
+      <label>{{F_APELLIDO}}<input name="last_name" autocomplete="family-name" placeholder="{{F_APELLIDO}}" required></label>
     </div>
-    <label>{{F_CARGO}}<input name="job_title" autocomplete="organization-title"></label>
-    <label>{{F_EMAIL}}<input name="email" type="email" autocomplete="email" required></label>
-    <label>{{F_EMPRESA}}<input name="company" autocomplete="organization" required></label>
+    <label>{{F_CARGO}}<input name="job_title" autocomplete="organization-title" placeholder="{{F_EJ_CARGO}}" required></label>
+    <label>{{F_EMAIL}}<input name="email" type="email" autocomplete="email" placeholder="{{F_EJ_CORREO}}" required></label>
+    <label>{{F_EMPRESA}}<input name="company" autocomplete="organization" placeholder="{{F_EMPRESA}}" required></label>
     <label>{{F_INDUSTRIA}}<select name="industry" required><option value="" disabled selected>{{F_ELEGIR}}</option>{{F_OPCIONES}}</select></label>
     <input class="contacto-trampa" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="boton" type="submit">{{F_ENVIAR}}</button>
+    <button class="contacto-enviar" type="submit">{{F_ENVIAR}}</button>
     <p class="contacto-estado" role="status"></p>
   </form>
 </dialog>

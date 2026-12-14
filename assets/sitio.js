@@ -53,7 +53,8 @@
       ul.querySelectorAll("li").forEach(function (x) { x.removeAttribute("aria-selected"); });
       li.setAttribute("aria-selected", "true");
       sel.value = li.textContent; boton.textContent = li.textContent;
-      boton.classList.remove("vacia", "falta");
+      boton.classList.remove("vacia");
+      sel.dispatchEvent(new Event("change"));
       cerrar();
     }
     boton.addEventListener("click", function () { ul.hidden ? abrir() : cerrar(); });
@@ -68,13 +69,15 @@
       else if (e.key === "Tab") { cerrar(false); }
     });
     caja.addEventListener("focusout", function (e) {
-      if (!ul.hidden && !caja.contains(e.relatedTarget)) cerrar(false);
+      if (caja.contains(e.relatedTarget)) return;
+      if (!ul.hidden) cerrar(false);
+      sel.dispatchEvent(new Event("blur"));
     });
     form.addEventListener("reset", function () {
       boton.textContent = sel.options[0].textContent; boton.classList.add("vacia");
       ul.querySelectorAll("li").forEach(function (x) { x.removeAttribute("aria-selected"); });
     });
-    sel.required = false; sel.hidden = true; sel._boton = boton; sel._obligatorio = true;
+    sel.hidden = true;
     sel.parentNode.insertBefore(caja, sel);
     caja.appendChild(boton); caja.appendChild(ul); caja.appendChild(sel);
     // el <label> que lo envuelve no debe abrir la lista al tocar el texto
@@ -83,10 +86,37 @@
   // Escape cierra primero la lista y recién después el panel
   dialogo.addEventListener("cancel", function (e) { if (listaAbierta) { e.preventDefault(); listaAbierta(); } });
 
+  // Validación: el error de un campo aparece al salir de él; Enviar se habilita con todo completo.
+  var enviar = form.querySelector("button[type=submit]");
+  var campos = Array.prototype.slice.call(form.querySelectorAll("input[required], select"));
+  function problema(c) {
+    if (!c.value.trim()) return d.requerido;
+    if (c.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.value.trim())) return d.malCorreo;
+    return "";
+  }
+  function marcar(c) {
+    var etiqueta = c.closest("label"), msg = problema(c);
+    var aviso = etiqueta.querySelector(".contacto-aviso");
+    if (!aviso) { aviso = document.createElement("span"); aviso.className = "contacto-aviso"; etiqueta.appendChild(aviso); }
+    aviso.textContent = msg;
+    etiqueta.classList.toggle("mal", !!msg);
+  }
+  function revisar() { enviar.disabled = campos.some(problema); }
+  campos.forEach(function (c) {
+    c.addEventListener("blur", function () { marcar(c); });
+    c.addEventListener("input", function () { if (c.closest("label").classList.contains("mal")) marcar(c); revisar(); });
+    c.addEventListener("change", function () { marcar(c); revisar(); });
+  });
+  form.addEventListener("reset", function () {
+    form.querySelectorAll("label.mal").forEach(function (l) { l.classList.remove("mal"); });
+    setTimeout(revisar, 0);
+  });
+  revisar();
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var falta = Array.prototype.filter.call(form.querySelectorAll("select"), function (s) { return s._obligatorio && !s.value; })[0];
-    if (falta) { falta._boton.classList.add("falta"); falta._boton.focus(); return; }
+    campos.forEach(marcar);
+    if (campos.some(problema)) return;
     var f = new FormData(form);
     if (f.get("website")) return; // campo trampa: solo lo completan los bots
 
@@ -104,13 +134,13 @@
       return;
     }
 
-    var boton = form.querySelector("button[type=submit]");
+    var boton = enviar;
     boton.disabled = true;
     f.delete("website");
     fetch(d.endpoint, { method: "POST", body: f, headers: { Accept: "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); })
       .then(function () { form.reset(); estado.textContent = d.gracias; })
       .catch(function () { estado.textContent = d.error; estado.className = "contacto-estado error"; })
-      .finally(function () { boton.disabled = false; });
+      .finally(revisar);
   });
 })();
