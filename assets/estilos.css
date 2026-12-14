@@ -204,6 +204,11 @@ h1 {
   }
 }
 
+/* EN PRUEBA — El mismo lugar en el futuro: se descubre en facetas de cristal por donde pasa
+   el mouse o el dedo, y luego vuelve a la original. Lo dibuja sitio.js. */
+/* En pantallas táctiles se descubre con el dedo; el desplazamiento vertical sigue funcionando. */
+.escena { touch-action: pan-y; }
+
 /* Niebla: dos capas de humo que derivan despacio sobre la escena, a ras del suelo. */
 .niebla {
   position: absolute; inset: 0;
@@ -229,7 +234,7 @@ h1 {
 @keyframes deriva { to { transform: translateX(-50%); } }
 @keyframes respira { 50% { opacity: .1; } }
 
-/* Aura: un resplandor muy tenue que acompaña al mouse con retraso. La mueve sitio.js. */
+/* Aura: resplandor tenue que acompaña al mouse durante los primeros segundos. La mueve sitio.js. */
 .aura {
   position: absolute; left: 0; top: 0;
   width: 560px; height: 560px;
@@ -243,7 +248,6 @@ h1 {
   will-change: transform;
 }
 .aura.activa { opacity: 1; }
-@media (hover: none) { .aura { display: none; } }
 @media (prefers-reduced-motion: reduce) { .niebla i { animation: none; } }
 
 /* Formulario de contacto: panel oscuro */
