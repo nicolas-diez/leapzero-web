@@ -173,17 +173,61 @@ h1 {
 }
 @media (prefers-reduced-motion: reduce) { .boton { transition: none; } }
 
-/* Formulario de contacto: panel claro sobre la página oscura */
+/* Lente que sigue al mouse: deja ver el futuro, donde no hay caminos.
+   El asfalto se apaga y aparece una malla en perspectiva que avanza hacia el horizonte. */
+.malla {
+  --mx: 50%; --my: 50%;
+  --horizonte: 39%;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s ease;
+  -webkit-backdrop-filter: brightness(.28) saturate(1.5) hue-rotate(175deg);
+  backdrop-filter: brightness(.28) saturate(1.5) hue-rotate(175deg);
+  -webkit-mask-image: radial-gradient(circle 230px at var(--mx) var(--my), #000 0, #000 35%, transparent 100%);
+  mask-image: radial-gradient(circle 230px at var(--mx) var(--my), #000 0, #000 35%, transparent 100%);
+}
+.malla.activa { opacity: 1; }
+/* piso: malla en perspectiva */
+.malla::before {
+  content: "";
+  position: absolute; left: -60%; right: -60%; top: var(--horizonte); height: 120%;
+  transform-origin: 50% 0;
+  transform: perspective(340px) rotateX(74deg);
+  background-image:
+    linear-gradient(rgba(120,230,255,.85) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(120,230,255,.85) 2px, transparent 2px);
+  background-size: 44px 44px;
+  animation: avanza 1.6s linear infinite;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 22%);
+  mask-image: linear-gradient(transparent 0, #000 22%);
+}
+/* cielo: estrellas y resplandor en el horizonte */
+.malla::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: var(--horizonte);
+  background:
+    linear-gradient(transparent 55%, rgba(255,120,220,.38) 96%, rgba(190,245,255,.9) 100%),
+    radial-gradient(circle, #fff 1px, transparent 1.6px) 7px 11px / 131px 97px,
+    radial-gradient(circle, rgba(190,235,255,.9) 1.3px, transparent 2px) 61px 43px / 173px 139px,
+    radial-gradient(circle, rgba(255,255,255,.7) .8px, transparent 1.3px) 29px 71px / 89px 113px;
+}
+@keyframes avanza { to { background-position: 0 44px, 0 0; } }
+@media (hover: none) { .malla { display: none; } }
+@media (prefers-reduced-motion: reduce) { .malla::before { animation: none; } }
+
+/* Formulario de contacto: panel oscuro */
 .contacto {
-  --f-tinta: #1d2230;
-  --f-suave: #5c6375;
-  --f-borde: #d8d3c7;
+  --f-tinta: #f7efe0;
+  --f-suave: #aab0c2;
+  --f-borde: rgba(247,239,224,.18);
   width: min(34rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
   padding: 2.6rem clamp(1.4rem, 6vw, 3rem) 2.2rem;
-  border: 0;
+  border: 1px solid rgba(247,239,224,.1);
   border-radius: 24px;
-  background: #fbf9f4;
+  background: #0d121c;
   color: var(--f-tinta);
   box-shadow: 0 30px 90px rgba(0,0,0,.65);
   overflow-y: auto;
@@ -199,7 +243,7 @@ h1 {
   background: none; color: var(--f-suave);
   font-size: 1.6rem; line-height: 1; cursor: pointer;
 }
-.contacto-cerrar button:hover, .contacto-cerrar button:focus-visible { background: rgba(29,34,48,.08); color: var(--f-tinta); }
+.contacto-cerrar button:hover, .contacto-cerrar button:focus-visible { background: rgba(247,239,224,.1); color: var(--f-tinta); }
 .contacto-form { display: grid; gap: 1.15rem; }
 .contacto-par { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
 .contacto-form label { display: grid; align-content: start; gap: .45rem; font-size: .84rem; color: var(--f-tinta); }
@@ -209,18 +253,18 @@ h1 {
   padding: 0 1rem;
   border: 1px solid var(--f-borde);
   border-radius: 9px;
-  background-color: #fff;
+  background-color: #060a11;
   color: var(--f-tinta);
   font: inherit; font-size: 1.02rem;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
-.contacto-form input::placeholder { color: #a3a7b3; }
-.contacto-form input:hover, .lista-boton:hover { border-color: #b9b3a5; }
+.contacto-form input::placeholder { color: #6b7286; }
+.contacto-form input:hover, .lista-boton:hover { border-color: rgba(247,239,224,.38); }
 .contacto-form input:focus, .lista-boton:focus-visible, .lista-boton[aria-expanded=true] {
   outline: none; border-color: var(--f-tinta); box-shadow: 0 0 0 1px var(--f-tinta);
 }
-.contacto-form label.mal input, .contacto-form label.mal .lista-boton { border-color: #c4412b; box-shadow: none; }
-.contacto-aviso { font-size: .8rem; color: #c4412b; }
+.contacto-form label.mal input, .contacto-form label.mal .lista-boton { border-color: #ff8a7a; box-shadow: none; }
+.contacto-aviso { font-size: .8rem; color: #ff8a7a; }
 .contacto-aviso:empty { display: none; }
 .contacto-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .contacto-enviar {
@@ -228,25 +272,25 @@ h1 {
   margin-top: .5rem;
   padding: .9rem 2.4rem;
   border: 0; border-radius: 999px;
-  background: var(--f-tinta); color: #fbf9f4;
+  background: var(--f-tinta); color: #0d121c;
   font: inherit; font-weight: 600; font-size: 1rem;
   cursor: pointer;
   transition: background .2s ease, color .2s ease, transform .15s ease;
 }
 .contacto-enviar:hover:not(:disabled) { transform: translateY(-1px); }
-.contacto-enviar:disabled { background: #e4e0d6; color: #a3a7b3; cursor: not-allowed; }
+.contacto-enviar:disabled { background: #1c2331; color: #6b7286; cursor: not-allowed; }
 .contacto-estado { margin: 0; min-height: 1.3em; font-size: .9rem; text-align: center; color: var(--f-suave); }
-.contacto-estado.error { color: #c4412b; }
+.contacto-estado.error { color: #ff8a7a; }
 
 /* Desplegable propio (industria) */
 .lista { position: relative; }
 .lista-boton {
   padding-right: 2.6rem;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231d2230' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1rem center / .75rem;
+  background: #060a11 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d5d7e4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1rem center / .75rem;
   text-align: left; cursor: pointer;
 }
-.lista-boton.vacia { color: #a3a7b3; }
-.lista-boton[aria-expanded=true] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%231d2230' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.lista-boton.vacia { color: #6b7286; }
+.lista-boton[aria-expanded=true] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23d5d7e4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .lista-opciones {
   position: absolute; left: 0; right: 0; bottom: calc(100% + .4rem);
   z-index: 3;
@@ -256,8 +300,8 @@ h1 {
   list-style: none;
   border: 1px solid var(--f-borde);
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 14px 40px rgba(29,34,48,.18);
+  background: #161d2a;
+  box-shadow: 0 18px 50px rgba(0,0,0,.6);
 }
 .lista-opciones li {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
@@ -265,10 +309,10 @@ h1 {
   font-size: 1.02rem; color: var(--f-tinta);
   cursor: pointer; outline: none;
 }
-.lista-opciones li:hover, .lista-opciones li:focus { background: #f4f1ea; }
-.lista-opciones li[aria-selected=true] { color: #a85a00; background: #f7f1e4; }
+.lista-opciones li:hover, .lista-opciones li:focus { background: rgba(247,239,224,.07); }
+.lista-opciones li[aria-selected=true] { color: var(--ambar); background: rgba(246,166,58,.1); }
 .lista-opciones li[aria-selected=true]::after {
   content: ""; flex: none; width: 1.25rem; height: 1.25rem;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='%23a85a00' stroke-width='2'/%3E%3Cpath d='M7.5 12.5l3 3 6-6.5' fill='none' stroke='%23a85a00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='%23f6a63a' stroke-width='2'/%3E%3Cpath d='M7.5 12.5l3 3 6-6.5' fill='none' stroke='%23f6a63a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 @media (max-width: 480px) { .contacto-par { grid-template-columns: 1fr; } }

@@ -144,3 +144,25 @@
       .finally(revisar);
   });
 })();
+
+// Malla que acompaña al mouse sobre la escena (solo con puntero; se apaga con el formulario abierto)
+(function () {
+  var malla = document.querySelector(".malla"), escena = document.querySelector(".escena");
+  // En prueba: solo se activa abriendo el archivo local o agregando ?lente a la dirección.
+  if (location.protocol !== "file:" && location.search.indexOf("lente") < 0) return;
+  if (!malla || !escena || !matchMedia("(hover: hover)").matches) return;
+  var x = 0, y = 0, tx = 0, ty = 0, andando = false;
+  function paso() {
+    x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+    malla.style.setProperty("--mx", x.toFixed(1) + "px");
+    malla.style.setProperty("--my", y.toFixed(1) + "px");
+    if (Math.abs(tx - x) + Math.abs(ty - y) > 0.3) requestAnimationFrame(paso); else andando = false;
+  }
+  escena.addEventListener("pointermove", function (e) {
+    var r = malla.getBoundingClientRect();
+    tx = e.clientX - r.left; ty = e.clientY - r.top;
+    if (!malla.classList.contains("activa")) { x = tx; y = ty; malla.classList.add("activa"); }
+    if (!andando) { andando = true; requestAnimationFrame(paso); }
+  });
+  escena.addEventListener("pointerleave", function () { malla.classList.remove("activa"); });
+})();
