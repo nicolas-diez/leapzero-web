@@ -1,0 +1,116 @@
+// Todo el JavaScript del sitio: video con menos movimiento y formulario de contacto.
+(function () {
+  // Quien pidió menos movimiento en su sistema ve la foto fija.
+  var video = document.querySelector("video");
+  if (video && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    video.removeAttribute("autoplay");
+    video.pause();
+  }
+
+  var dialogo = document.getElementById("contacto");
+  if (!dialogo || !dialogo.showModal) return; // navegador viejo: el botón queda como enlace de correo
+
+  var form = dialogo.querySelector(".contacto-form");
+  var estado = dialogo.querySelector(".contacto-estado");
+  var d = form.dataset;
+
+  function abrir() { estado.textContent = ""; estado.className = "contacto-estado"; dialogo.showModal(); }
+
+  document.querySelectorAll("[data-abrir-contacto]").forEach(function (el) {
+    el.addEventListener("click", function (e) { e.preventDefault(); abrir(); });
+  });
+  if (location.hash === "#contacto") abrir();
+
+  // clic fuera del panel = cerrar
+  dialogo.addEventListener("click", function (e) { if (e.target === dialogo) dialogo.close(); });
+
+  // Desplegable propio en lugar del nativo: lista amplia, opción elegida resaltada.
+  // Si este script no corre, queda el <select> normal.
+  var listaAbierta = null;
+  form.querySelectorAll("select").forEach(function (sel) {
+    var caja = document.createElement("div"); caja.className = "lista";
+    var boton = document.createElement("button");
+    boton.type = "button"; boton.className = "lista-boton vacia";
+    boton.setAttribute("aria-haspopup", "listbox"); boton.setAttribute("aria-expanded", "false");
+    boton.textContent = sel.options[0].textContent;
+    var ul = document.createElement("ul");
+    ul.className = "lista-opciones"; ul.setAttribute("role", "listbox"); ul.hidden = true;
+    Array.prototype.slice.call(sel.options, 1).forEach(function (o) {
+      var li = document.createElement("li");
+      li.setAttribute("role", "option"); li.tabIndex = -1; li.textContent = o.textContent;
+      li.addEventListener("click", function () { elegir(li); });
+      ul.appendChild(li);
+    });
+    function abrir() {
+      ul.hidden = false; boton.setAttribute("aria-expanded", "true"); listaAbierta = cerrar;
+      (ul.querySelector("[aria-selected=true]") || ul.firstChild).focus();
+    }
+    function cerrar(volver) {
+      ul.hidden = true; boton.setAttribute("aria-expanded", "false"); listaAbierta = null;
+      if (volver !== false) boton.focus();
+    }
+    function elegir(li) {
+      ul.querySelectorAll("li").forEach(function (x) { x.removeAttribute("aria-selected"); });
+      li.setAttribute("aria-selected", "true");
+      sel.value = li.textContent; boton.textContent = li.textContent;
+      boton.classList.remove("vacia", "falta");
+      cerrar();
+    }
+    boton.addEventListener("click", function () { ul.hidden ? abrir() : cerrar(); });
+    boton.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); abrir(); }
+    });
+    ul.addEventListener("keydown", function (e) {
+      var li = document.activeElement;
+      if (e.key === "ArrowDown") { e.preventDefault(); (li.nextSibling || li).focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); (li.previousSibling || li).focus(); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(li); }
+      else if (e.key === "Tab") { cerrar(false); }
+    });
+    caja.addEventListener("focusout", function (e) {
+      if (!ul.hidden && !caja.contains(e.relatedTarget)) cerrar(false);
+    });
+    form.addEventListener("reset", function () {
+      boton.textContent = sel.options[0].textContent; boton.classList.add("vacia");
+      ul.querySelectorAll("li").forEach(function (x) { x.removeAttribute("aria-selected"); });
+    });
+    sel.required = false; sel.hidden = true; sel._boton = boton; sel._obligatorio = true;
+    sel.parentNode.insertBefore(caja, sel);
+    caja.appendChild(boton); caja.appendChild(ul); caja.appendChild(sel);
+    // el <label> que lo envuelve no debe abrir la lista al tocar el texto
+    sel.closest("label").addEventListener("click", function (e) { if (e.target === this) e.preventDefault(); });
+  });
+  // Escape cierra primero la lista y recién después el panel
+  dialogo.addEventListener("cancel", function (e) { if (listaAbierta) { e.preventDefault(); listaAbierta(); } });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var falta = Array.prototype.filter.call(form.querySelectorAll("select"), function (s) { return s._obligatorio && !s.value; })[0];
+    if (falta) { falta._boton.classList.add("falta"); falta._boton.focus(); return; }
+    var f = new FormData(form);
+    if (f.get("website")) return; // campo trampa: solo lo completan los bots
+
+    if (!d.endpoint) {
+      // Sin servicio de envío: se arma el correo en el programa del visitante.
+      var lineas = [];
+      form.querySelectorAll("label").forEach(function (l) {
+        var campo = l.querySelector("input, select, textarea");
+        if (campo && campo.value) lineas.push(l.firstChild.textContent.trim() + ": " + campo.value);
+      });
+      var cuerpo = lineas.join("\n");
+      location.href = "mailto:" + d.email + "?subject=" + encodeURIComponent(d.asunto) +
+        "&body=" + encodeURIComponent(cuerpo);
+      estado.textContent = d.correo;
+      return;
+    }
+
+    var boton = form.querySelector("button[type=submit]");
+    boton.disabled = true;
+    f.delete("website");
+    fetch(d.endpoint, { method: "POST", body: f, headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); })
+      .then(function () { form.reset(); estado.textContent = d.gracias; })
+      .catch(function () { estado.textContent = d.error; estado.className = "contacto-estado error"; })
+      .finally(function () { boton.disabled = false; });
+  });
+})();
