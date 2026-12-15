@@ -89,6 +89,12 @@ a { color: inherit; }
   text-decoration: none;
 }
 .logo { width: 38px; height: 38px; display: block; overflow: visible; }
+/* Logo: las dos huellas se trazan de abajo hacia arriba, como si las dejara el auto al irse.
+   Quedan quietas; cada 8 segundos se acortan hasta quedar dos tramos cortos en la base (nunca
+   desaparecen del todo) y se vuelven a trazar. */
+.logo-traza { animation: logo-traza 8s ease-in-out infinite; }
+@keyframes logo-traza { 0%, 100% { transform: translateY(46px); } 15%, 86% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .logo-traza { animation: none; } }
 .logo-cero { animation: levita 3.6s ease-in-out infinite; }
 .logo-piso { transform-box: fill-box; transform-origin: center; animation: piso 3.6s ease-in-out infinite; }
 @keyframes levita { 50% { transform: translateY(-6px); } }
