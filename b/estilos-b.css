@@ -1,0 +1,7 @@
+/* Versión B: igual a la A; solo cambia el logo del encabezado por "Despegue" (el cero que levita
+   sobre el piso). Se carga después de assets/estilos.css. La arma armar-b.py. */
+.b-cero { animation: b-levita 3.6s ease-in-out infinite; }
+.b-piso { transform-box: fill-box; transform-origin: center; animation: b-piso 3.6s ease-in-out infinite; }
+@keyframes b-levita { 50% { transform: translateY(-6px); } }
+@keyframes b-piso { 50% { transform: scaleX(.72); opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .b-cero, .b-piso { animation: none; } }
