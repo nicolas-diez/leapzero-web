@@ -152,11 +152,11 @@
 (function () {
   var lienzo = document.querySelector("canvas.futuro"), escena = document.querySelector(".escena");
   if (!lienzo || !escena || !lienzo.getContext) return;
-  var COL = 10, FIL = 13, RADIO = 210, RETRASO = 7000, AGUANTE = 7000, PAUSA = 5000;
+  var COL = 10, FIL = 13, RADIO = 210, RETRASO = 12000, AGUANTE = 7000, PAUSA = 5000;
   var SIGNOS = "0101010123456789ABCDEF<>/{}[]=+*#";
   var ctx = lienzo.getContext("2d"), mascara = document.createElement("canvas"), m = mascara.getContext("2d");
   var img = new Image(), lista = false, w = 0, h = 0, cols = 0, fils = 0;
-  var celdas = [], visibles = 1, rematado = false, ultimo = 0, andando = false, despierto = false, descanso = false, completo = 0;
+  var celdas = [], visibles = 1, rematado = false, ultimo = 0, andando = false, despierto = true, espera = true, descanso = false, completo = 0;
   img.onload = function () { lista = true; };
   img.src = lienzo.getAttribute("data-src");
 
@@ -166,11 +166,11 @@
   function auraPaso() {
     ax += (atx - ax) * 0.07; ay += (aty - ay) * 0.07;
     aura.style.transform = "translate(" + ax.toFixed(1) + "px," + ay.toFixed(1) + "px)";
-    if (!despierto && Math.abs(atx - ax) + Math.abs(aty - ay) > 0.3) requestAnimationFrame(auraPaso); else amov = false;
+    if (espera && Math.abs(atx - ax) + Math.abs(aty - ay) > 0.3) requestAnimationFrame(auraPaso); else amov = false;
   }
   if (aura) {
     escena.addEventListener("pointermove", function (e) {
-      if (despierto || descanso || e.pointerType !== "mouse") return;
+      if (!espera || e.pointerType !== "mouse") return;
       var r = aura.parentNode.getBoundingClientRect();
       atx = e.clientX - r.left; aty = e.clientY - r.top;
       if (!aura.classList.contains("activa")) { ax = atx; ay = aty; aura.classList.add("activa"); }
@@ -178,7 +178,17 @@
     });
     escena.addEventListener("pointerleave", function () { aura.classList.remove("activa"); });
   }
-  setTimeout(function () { despierto = true; if (aura) aura.classList.remove("activa"); }, RETRASO);
+  // La espera corre mientras la pestaña está a la vista. Si la persona se va y vuelve, empieza de
+  // nuevo: al volver tiene otra vez unos segundos tranquilos antes de que el mouse descubra nada.
+  var reloj = 0;
+  function arrancar() {
+    clearTimeout(reloj); espera = true;
+    reloj = setTimeout(function () { espera = false; if (aura) aura.classList.remove("activa"); }, RETRASO);
+  }
+  if (!document.hidden) arrancar();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { clearTimeout(reloj); espera = true; } else arrancar();
+  });
 
   function signo() { return SIGNOS.charAt(Math.floor(Math.random() * SIGNOS.length)); }
   function medir() {
@@ -253,7 +263,7 @@
     if (vivas || ms - ultimo < AGUANTE + 500 || (descanso && completo)) requestAnimationFrame(cuadro); else andando = false;
   }
   function tocar(e, radio) {
-    if (!despierto) return;
+    if (!despierto || espera) return;
     if (!w) medir();
     var r = lienzo.getBoundingClientRect();
     ultimo = performance.now();
